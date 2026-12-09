@@ -11,6 +11,8 @@ The course repository for the three-day programme by Verity Training Experts. It
 | `db/` | Schema and seed script. The database is `db/app.db`, created by the seed |
 | `tests/api/`, `tests/db/` | pytest suites for the API and the database constraints |
 | `tests/web/` | Playwright specs and page objects |
+
+Two older test files, `tests/web/legacy-task-list.spec.ts` and `tests/api/test_legacy_task_checks.py`, are kept with known problems for the Lab 03 review. They pass; leave them as they are.
 | `docs/user-stories/` | The user stories the labs test against |
 | `docs/component-owners.md` | Who owns each component, used when a release criterion fails |
 | `scripts/setup.sh` | One-time setup and smoke test |
