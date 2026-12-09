@@ -8,6 +8,7 @@
     "web-app"
   ],
   "scripts": {
+    "test": "bash scripts/api-tests.sh",
     "setup": "bash scripts/setup.sh",
     "start:api": "node api/server.js",
     "dev": "npm run dev --workspace web-app",
