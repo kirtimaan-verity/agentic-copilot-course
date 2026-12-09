@@ -1,0 +1,28 @@
+{
+  "name": "agentic-copilot-course",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Agentic AI for Automation Engineers with GitHub Copilot: course repository (root workspace)",
+  "workspaces": [
+    "api",
+    "web-app"
+  ],
+  "scripts": {
+    "setup": "bash scripts/setup.sh",
+    "start:api": "node api/server.js",
+    "dev": "npm run dev --workspace web-app",
+    "seed": "node db/seed.js",
+    "seed:clean": "node db/seed.js --clean",
+    "test:web": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.61.1",
+    "c8": "^12.0.0"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.11.1": true
+  }
+}

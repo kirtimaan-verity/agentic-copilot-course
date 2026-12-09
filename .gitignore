@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+
+# Environment
+.env
+.env.local
+
+# Database
+db/*.db
+db/*.db-*
+
+# Test artefacts: HTML/XML output stays out of git. The JSON test report,
+# the coverage summary and markdown reports are kept (the closure agent reads them).
+reports/*
+!reports/.gitkeep
+!reports/*.md
+!reports/pytest-report.json
+!reports/coverage/
+reports/coverage/*
+!reports/coverage/coverage-summary.json
+playwright-report/
+test-results/
+blob-report/
+tests/web/__snapshots__/*-actual.png
+tests/web/__snapshots__/*-diff.png
+
+# OS / editor
+.DS_Store
+*.log
