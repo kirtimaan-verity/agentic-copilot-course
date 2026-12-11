@@ -1,0 +1,41 @@
+{
+  "sprint": "2026-S15",
+  "items": [
+    {
+      "id": "BL-1",
+      "title": "Attachments upload",
+      "description": "Attach up to 5 files (png/jpg/pdf/txt, 5 MB max) to a task in create and edit flows; inline rejection messages.",
+      "business_impact": 5
+    },
+    {
+      "id": "BL-2",
+      "title": "Bulk delete",
+      "description": "Multi-select tasks in the list and delete them with a single confirm dialog; archived tasks excluded.",
+      "business_impact": 4
+    },
+    {
+      "id": "BL-3",
+      "title": "Task search",
+      "description": "Client-side search over title and description with debounce; empty-state message when no matches.",
+      "business_impact": 3
+    },
+    {
+      "id": "BL-4",
+      "title": "Due-date reminders",
+      "description": "Daily digest of tasks due in the next 48 hours; per-user opt-out; overdue tasks flagged in the list.",
+      "business_impact": 4
+    },
+    {
+      "id": "BL-5",
+      "title": "CSV export",
+      "description": "Export the filtered task list as CSV with the visible columns; RFC 4180 quoting; UTF-8 BOM for Excel.",
+      "business_impact": 2
+    },
+    {
+      "id": "BL-6",
+      "title": "Login rate-limiting",
+      "description": "Lock a user out for 15 minutes after 5 failed logins; clear inline message; unlock via password reset.",
+      "business_impact": 5
+    }
+  ]
+}

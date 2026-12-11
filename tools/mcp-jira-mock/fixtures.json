@@ -1,0 +1,27 @@
+{
+  "epics": {
+    "CAC-101": {
+      "summary": "Task attachments",
+      "description": "Users can attach files to a task (create and edit flows). Attachments are listed on the task card, can be removed before saving, and are scanned before storage. Max 5 attachments per task.",
+      "status": "In Progress",
+      "acceptance_criteria": [
+        "A user can attach up to 5 files to a task; the 6th attempt is rejected with an inline message.",
+        "Allowed types are png, jpg, pdf and txt; any other extension is rejected with an inline message naming the allowed types.",
+        "Each file may be at most 5 MB; oversized files are rejected before upload starts.",
+        "uploads should be fast",
+        "An attachment can be removed from the task before saving, and the removal is reflected in the attachment counter.",
+        "the UI should feel intuitive"
+      ]
+    }
+  },
+  "confluence": [
+    {
+      "title": "Attachment limits and storage policy",
+      "excerpt": "Per-task limit is 5 attachments, 5 MB each. Storage quota is enforced per workspace, not per user. Rejected uploads must not consume quota. Perceived upload feedback (progress indicator) is required for files over 1 MB."
+    },
+    {
+      "title": "Virus scanning pipeline for uploads",
+      "excerpt": "All uploads pass through the scanning queue before they are attached. A file that fails the scan is quarantined and the task shows a 'scan failed' state. Scan latency budget: p95 under 4 seconds."
+    }
+  ]
+}
