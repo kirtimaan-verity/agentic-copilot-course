@@ -78,7 +78,7 @@ authorise your organisation, accept.
   ```bash
   copilot              # starts the interactive Copilot CLI
   /login               # typed inside the CLI; follow the prompt, then type /exit
-  copilot -p "Reply with the word ready" -s     # expect: ready
+  copilot -p "Reply with the word ready"        # expect a reply containing: ready
   ```
 
 **2. Tell Git who you are.** Every commit from Lab 02 onwards carries this:
@@ -158,7 +158,7 @@ echo 'export COURSE=~/copilot-agents-course' >> ~/.bashrc && source ~/.bashrc
 
 #### Validation Checklist
 
-- [ ] `gh auth status` shows your account, and `copilot -p "Reply with the word ready" -s` prints `ready`
+- [ ] `gh auth status` shows your account, and `copilot -p "Reply with the word ready"` replies with `ready`
 - [ ] `git config user.email` prints your email
 - [ ] Your fork exists, `git remote -v` shows your username, and `gh repo set-default` is done
 - [ ] `bash scripts/setup.sh` ended with `Setup complete`
@@ -545,11 +545,12 @@ Ask it to explain a real failure rather than a toy question. Point the health te
 ```bash
 cd $COURSE
 source .venv/Scripts/activate        # macOS/Linux: source .venv/bin/activate
-API_BASE_URL=http://localhost:3999 python -m pytest tests/api/test_health.py -q 2>&1 | tail -30 > /tmp/failure.txt
-copilot -p "Explain the single most likely root cause of this pytest failure, and the fix: $(cat /tmp/failure.txt)" -s
+mkdir -p reports
+API_BASE_URL=http://localhost:3999 python -m pytest tests/api/test_health.py -q 2>&1 | tail -30 > reports/failure.txt
+copilot -p "Read reports/failure.txt and tell me the single most likely root cause of this pytest failure, and the fix" --allow-tool read
 ```
 
-Note the `-p` flag — a non-interactive prompt that prints and exits. That is the shape a CI job needs. The failure text goes inside the prompt, so Copilot needs no file access: in `-p` mode any action that would need your approval is refused. `-s` prints only the answer, without usage statistics. A good answer names the connection error and points at `API_BASE_URL` or the API not running.
+Note the `-p` flag — a non-interactive prompt that prints and exits. That is the shape a CI job needs. In `-p` mode Copilot cannot stop to ask your permission, so any action that needs approval is refused; `--allow-tool read` grants reading files up front. Keep the prompt on one line and pass the file by name: on Windows, a multi-line prompt such as `"...$(cat file)"` is broken up by the command shim and fails with a parameter error. `reports/` is git-ignored, so `failure.txt` is never committed. A good answer names the connection error and points at `API_BASE_URL` or the API not running.
 
 **3. Review your personal Copilot settings**
 
