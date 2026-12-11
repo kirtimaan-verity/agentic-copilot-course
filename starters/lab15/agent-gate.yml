@@ -1,0 +1,141 @@
+# ============================================================
+# agent-gate.yml (Lab 15 STARTER)
+#
+# The closure agent runs on YOUR machine and you commit its verdict
+# (gate/gate-summary.md, last line VERDICT=GO | CONDITIONAL | NO-GO).
+# This workflow verifies that verdict and enforces it on the pull request.
+#
+# TODO (bounds): replace this paragraph with a header comment that names
+# what bounds this gate, for whoever opens this file next.
+# ============================================================
+name: agent-gate
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+jobs:
+  # ---- CI runs the tests itself: its own evidence ---------------------------
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          npm ci
+          python -m pip install -r requirements.txt
+      - name: Seed the database and start the API
+        run: |
+          node db/seed.js --clean
+          node api/server.js &
+          for i in $(seq 1 20); do curl -fs http://localhost:3001/health && break; sleep 1; done
+      - name: Run pytest with JSON report (failures are evidence, not a stop)
+        env:
+          API_BASE_URL: http://localhost:3001
+        run: |
+          mkdir -p reports
+          python -m pytest tests/ --json-report --json-report-file=reports/pytest-report.json -q || true
+          test -f reports/pytest-report.json
+      - name: Run coverage
+        run: |
+          mkdir -p reports/coverage
+          npx c8 --reporter=json-summary --report-dir=reports/coverage npm test --silent || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: reports/
+
+  # ---- the gate -------------------------------------------------------------
+  closure:                              # keep this id and add no name: line (the required check is "closure")
+    needs: test
+    runs-on: ubuntu-latest
+    # TODO 1: make this job wait for a human reviewer (the release-gate environment)
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}   # the PR's own commits, not a merge preview
+          fetch-depth: 0                                   # full history for the freshness check
+      - uses: actions/download-artifact@v4
+        with:
+          name: reports
+          path: reports/
+
+      # --- In-CI agent: trainer demo / stretch only. Needs a token with Copilot
+      # --- access stored as a secret, and your organisation's permission.
+      # --- When you enable it, delete "Check 1" below: the verdict is then written here.
+      # - name: Install Copilot CLI
+      #   run: npm install -g @github/copilot
+      # - name: Run the closure agent in CI
+      #   env:
+      #     GH_TOKEN: ${{ secrets.COPILOT_PAT }}
+      #   run: |
+      #     mkdir -p gate
+      #     copilot -p "Evaluate reports/ against your exit criteria and print the verdict block. End with one final line: VERDICT=GO, VERDICT=CONDITIONAL or VERDICT=NO-GO" \
+      #       --agent closure-agent --allow-tool read --trust-folder -s > gate/gate-summary.md
+
+      - name: Check 1 - the verdict is fresh
+        run: |
+          if [ ! -f gate/gate-summary.md ]; then
+            echo "::error::gate/gate-summary.md is missing. Run the closure agent locally and commit its verdict."
+            exit 1
+          fi
+          verdict_commit=$(git log -1 --format=%H -- gate/gate-summary.md)
+          if ! git diff --quiet "$verdict_commit" HEAD -- . ':(exclude)gate'; then
+            echo "::error::Code changed after the verdict was committed. Re-run the agent and commit the verdict last."
+            git diff --name-only "$verdict_commit" HEAD -- . ':(exclude)gate'
+            exit 1
+          fi
+          echo "Verdict commit $verdict_commit is the latest change to the code."
+
+      - name: Check 2 - the verdict agrees with CI's own test run
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, sys
+          summary = json.loads(pathlib.Path("reports/pytest-report.json").read_text()).get("summary", {})
+          failing = summary.get("failed", 0) + summary.get("error", 0)
+          lines = [l.strip() for l in pathlib.Path("gate/gate-summary.md").read_text(encoding="utf-8").splitlines() if l.strip()]
+          verdict = lines[-1] if lines else "(empty)"
+          print(f"CI test run: {summary.get('passed', 0)} passed, {failing} failing. Committed verdict: {verdict}")
+          if verdict == "VERDICT=GO" and failing:
+              print("::error::The verdict says GO but CI's own test run has failures.")
+              sys.exit(1)
+          PY
+
+      # TODO 2: upload gate/gate-summary.md as an artifact named gate-summary
+      #         (the notify job downloads it by that name)
+
+      # TODO 3: print the summary into the log, then pass ONLY if the last line
+      #         is exactly VERDICT=GO (CONDITIONAL and NO-GO must fail the job)
+
+  # ---- tell people ----------------------------------------------------------
+  notify:
+    needs: closure
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: gate-summary
+          path: .
+        continue-on-error: true
+      - name: Post summary to Slack (or the log)
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          SUMMARY=$(head -40 gate-summary.md 2>/dev/null || echo "The closure job did not produce a summary.")
+          if [ -n "$SLACK_WEBHOOK_URL" ]; then
+            payload=$(python3 -c 'import json,sys; print(json.dumps({"text": sys.stdin.read()}))' <<< "$SUMMARY")
+            curl -fsS -X POST -H 'Content-Type: application/json' -d "$payload" "$SLACK_WEBHOOK_URL"
+          else
+            echo "SLACK_WEBHOOK_URL not set. Summary follows:"
+            echo "$SUMMARY"
+          fi
