@@ -1,0 +1,10 @@
+# Source-controlled record of the content exclusions that must be
+# configured in Settings -> Copilot -> Content exclusion.
+# This file is documentation. It is not read by Copilot.
+exclude:
+  - ".env"
+  - ".env.*"
+  - "**/*secret*"
+  - "db/production-seed.sql"
+  - "tests/fixtures/auth-tokens.json"
+  - "db/seed.js"

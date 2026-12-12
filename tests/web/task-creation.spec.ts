@@ -18,23 +18,25 @@ test.describe('Task Creation', () => {
     await list.navigateTo();
   });
 
-  test('creates a task with all fields', async ({ page }) => {
-    /** Verifies a task is created and appears in the list. */
-    const title = `Buy groceries ${Date.now()}`;   // unique, so the test can be re-run
+  test('creates a high-priority task', async ({ page }) => {
+    const title = 'Buy groceries';
     await list.clickNewTask();
     await form.fillTitle(title);
     await form.setPriority('high');
 
     const responsePromise = page.waitForResponse(
-      (r) => r.url().includes('/tasks') && r.request().method() === 'POST' && r.status() === 201
+      (r) => r.url().includes('/tasks') && r.request().method() === 'POST'
     );
     await form.submit();
-    await responsePromise;
+    const response = await responsePromise;
+    expect(response.status(), 'Task creation should succeed').toBe(201);
+    const task: { id: number } = await response.json();
+    const card = list.taskList.getByTestId('task-card')
+      .and(page.locator(`[data-task-id="${task.id}"]`));
 
-    await expect(
-      list.getTaskByTitle(title),
-      'New task should appear in the list after creation'
-    ).toBeVisible();
+    await expect(card, 'New task should appear in the list after creation').toBeVisible();
+    await expect(card.getByTestId('task-card-title')).toHaveText(title);
+    await expect(card.locator('.task-badge.priority-high')).toHaveText('high');
   });
 
   test('rejects an empty title with an error message', async () => {
