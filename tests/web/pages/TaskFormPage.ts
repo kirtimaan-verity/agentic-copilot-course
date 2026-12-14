@@ -4,7 +4,7 @@ import { Page, Locator } from '@playwright/test';
 // TaskFormPage — Page Object for the task form.
 // Participants generate their own version with Copilot; this file
 // is here so the suite runs out of the box and gives a comparison.
-// All locators use getByTestId, per the instructions file.
+// Prefer accessible roles where available; use test IDs for other controls.
 // ============================================================
 
 export class TaskFormPage {
@@ -23,7 +23,7 @@ export class TaskFormPage {
     this.descriptionInput = page.getByTestId('task-description');
     this.dueDateInput = page.getByTestId('task-due-date');
     this.prioritySelect = page.getByTestId('task-priority');
-    this.submitBtn = page.getByTestId('task-submit');
+    this.submitBtn = page.getByRole('button', { name: 'Create Task' });
     this.cancelBtn = page.getByTestId('cancel-btn');
     this.errorMessage = page.getByTestId('error-message');
   }
