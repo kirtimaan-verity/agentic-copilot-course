@@ -49,3 +49,5 @@ Reset the data at any time with `node db/seed.js --clean`.
 ----
 
 Thank you everyone!
+
+Thanks for session.
